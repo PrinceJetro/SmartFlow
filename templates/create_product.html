@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% block title %}Create New Product{% endblock %}
+
+{% block extra_head %}
+<style>
+.product-form-container {
+    background: white;
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: var(--shadow-md, 0 2px 8px rgba(0,0,0,0.1));
+    max-width: 600px;
+    margin: auto;
+}
+
+.product-form-title {
+    font-size: 1.7rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    color: #76A2FF;
+}
+
+.messages {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+.messages li {
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+}
+
+.messages .success { background: #d4edda; color: #155724; }
+.messages .error { background: #f8d7da; color: #721c24; }
+
+.scan-section {
+    margin-bottom: 2rem;
+}
+
+.input-with-button {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.input-with-button input {
+    flex: 1;
+}
+
+.form {
+    margin-top: 1rem;
+}
+
+.form-row {
+    margin-bottom: 1rem;
+}
+
+.form-row label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+.form-row input {
+    width: 100%;
+    padding: 0.5rem;
+    border-radius: 0.3rem;
+    border: 1px solid #ccc;
+}
+
+.btn {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 0.4rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.product-found-box, .product-not-found {
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: #f9f9f9;
+    margin-top: 1rem;
+}
+
+.barcode-tag {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+    .messages {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 1.5rem;
+    }
+    
+    .messages li {
+        padding: 0.8rem 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .success {
+        background: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+        border-left: 4px solid #28a745;
+    }
+    
+    .error {
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+        border-left: 4px solid #dc3545;
+    }
+    
+    .info {
+        background: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+        border-left: 4px solid #17a2b8;
+    }
+    .warning {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+        border-left: 4px solid #ffc107;
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="product-form-container">
+    <h1 class="product-form-title">
+        <i class="fas fa-plus-circle"></i> Create New Product / Update Inventory
+    </h1>
+
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+        <li class="message {{ message.tags }}">
+            <i class="fas 
+                {% if message.tags == 'success' %}fa-check-circle
+                {% elif message.tags == 'error' %}fa-exclamation-circle
+                {% else %}fa-info-circle{% endif %}"></i>
+            {{ message }}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Barcode Scanner Input -->
+    <section class="scan-section">
+        <form method="get" id="scan-form" class="form-inline">
+            <label for="id_barcode"><strong>Scan or Enter Barcode:</strong></label>
+            <div class="input-with-button">
+                <input type="text" id="id_barcode" name="barcode" value="{{ barcode }}" placeholder="e.g. 123456789" class="form-control scan-input" required>
+                <button type="button" class="btn" style="background-color: #76A2FF;" onclick="document.getElementById('barcode-scanner').click();">
+                    <i class="fas fa-camera"></i> Scan
+                </button>
+            </div>
+            <input type="file" id="barcode-scanner" accept="image/*" style="display: none;" capture>
+        </form>
+    </section>
+
+    {% if barcode and barcode != "404" %}
+        {% if matched_products %}
+            {% for product in matched_products %}
+            <div class="product-found-box">
+                <h3>{{ product.name }}</h3>
+                <p><span class="barcode-tag">Barcode: {{ product.barcode }}</span></p>
+
+                <form method="post" class="form">
+                    {% csrf_token %}
+                    <input type="hidden" id="hidden-barcode" name="barcode" value="{{ product.barcode }}">
+                    <input type="hidden" name="name" value="{{ product.name }}">
+                    <input type="hidden" name="action" value="update_inventory">
+
+                    <div class="form-row">
+                        <label>Quantity</label>
+                        <input type="number" name="quantity" min="1" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Price (₦)</label>
+                        <input type="number" name="price" step="0.01" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Expiration Date</label>
+                        <input type="date" name="expiration_date" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Add to Inventory</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="product-not-found">
+                <p class="alert alert-warning">❌ No product found with barcode <strong>{{ barcode }}</strong></p>
+                <p class="alert alert-success">Create Below</strong></p>
+
+                <form method="post" class="form">
+                    {% csrf_token %}
+                    <input type="hidden" name="barcode" value="{{ barcode }}">
+                    <input type="hidden" name="action" value="create">
+
+                    <div class="form-row">
+                        <label>Product Name</label>
+                        <input type="text" name="name" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Price (₦)</label>
+                        <input type="number" name="price" step="0.01" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Quantity</label>
+                        <input type="number" name="quantity" min="1" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Expiration Date</label>
+                        <input type="date" name="expiration_date" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add New Product</button>
+                </form>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <hr>
+
+    <a href="{% url 'create_product_without_barcode' %}" class="back-link" style="color: #76A2FF;">
+        <i class="fas fa-box-open"></i> Product has no barcode? Add manually
+    </a>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
+<script>
+document.getElementById('barcode-scanner').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function () {
+        Quagga.decodeSingle({
+            src: reader.result,
+            numOfWorkers: 0,
+            inputStream: { size: 800 },
+            decoder: {
+                readers: ['ean_reader', 'ean_8_reader', 'code_128_reader', 'upc_reader']
+            }
+        }, function (result) {
+            if (result && result.codeResult) {
+                document.getElementById('id_barcode').value = result.codeResult.code;
+                console.log("Detected:", result.codeResult.code);
+                document.getElementById('scan-form').submit();
+            } else {
+                alert("No barcode detected. Please try again with a clearer image.");
+            }
+        });
+    };
+    reader.readAsDataURL(file);
+});
+
+
+const hiddenBarcode = document.getElementById('hidden-barcode');
+    const form = document.getElementById('auto-submit-form');
+
+    // Only useful if the value is changed programmatically
+    const observer = new MutationObserver(() => {
+        form.submit();
+    });
+
+    observer.observe(hiddenBarcode, {
+        attributes: true,
+        attributeFilter: ['value']
+    });
+</script>
+{% endblock %}

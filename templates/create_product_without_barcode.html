@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block title %}Create New Product -- No Barcode{% endblock %}
+
+{% block extra_head %}
+<style>
+.product-form-container {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+.product-form-title {
+    color: #2c3e50;
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+}
+
+.product-form-title i {
+    color: #3498db;
+}
+
+.barcode-tag {
+    color: #7f8c8d;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    padding: 0.75rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-left: 4px solid #3498db;
+}
+
+.form-row {
+    margin-bottom: 1.25rem;
+}
+
+.form-row label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #34495e;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.form-row input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border 0.2s ease;
+}
+
+.form-row input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 0.5rem;
+}
+
+.btn:hover {
+    background: #2980b9;
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 1.5rem;
+    color: #3498db;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.back-link:hover {
+    color: #2980b9;
+    text-decoration: underline;
+}
+
+.back-link i {
+    transition: transform 0.2s ease;
+}
+
+.back-link:hover i {
+    transform: translateX(3px);
+}
+
+.messages {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem 0;
+}
+
+.messages li {
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+}
+
+.success {
+    background-color: #e8f8f0;
+    color: #27ae60;
+    border-left: 4px solid #27ae60;
+}
+
+.error {
+    background-color: #fdecea;
+    color: #e74c3c;
+    border-left: 4px solid #e74c3c;
+}
+
+.info {
+    background-color: #e3f2fd;
+    color: #2980b9;
+    border-left: 4px solid #2980b9;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="product-form-container">
+    <h1 class="product-form-title">
+        <i class="fas fa-plus-circle"></i> Create New Product
+    </h1>
+    
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+        <li class="{{ message.tags }}">
+            <i class="fas 
+                {% if message.tags == 'success' %}fa-check-circle
+                {% elif message.tags == 'error' %}fa-exclamation-circle
+                {% else %}fa-info-circle{% endif %}">
+            </i>
+            {{ message }}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    
+
+    <div class="product-not-found">
+        <p class="barcode-tag">You can create a new product without a barcode below.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="barcode" value="{{ barcode }}">
+
+        <div class="form-row">
+          <label>Product Name</label>
+          <input type="text" name="name" required>
+        </div>
+
+        <div class="form-row">
+          <label>Price</label>
+          <input type="number" name="price" step="0.01" required>
+        </div>
+        <div class="form-row">
+          <label>Quantity</label>
+          <input type="number" name="quantity" min="1" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" name="action" value="create">Add New Item</button>
+      </form>
+    </div>
+
+    
+    <a href="{% url 'inventory' %}" class="back-link">
+        <i class="fas fa-arrow-right"></i> Inventory. 
+    </a>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
+{% endblock %}

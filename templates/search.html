@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Search by Name{% endblock %}
+{% block content %}
+    <h2>Search by Product Name</h2>
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  
+    <form method="get">
+        <input type="text" name="q" placeholder="Enter product name" value="{{ request.GET.q }}">
+        <button type="submit">Search</button>
+    </form>
+    {% if results is not None %}
+        <h3>Results:</h3>
+        {% if results %}
+            <ul>
+                {% for product in results %}
+                    <li>{{ product.name }} (Barcode: {{ product.barcode }})</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No products found.</p>
+        {% endif %}
+    {% endif %}
+{% endblock %} 

@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+{% block title %}Sales History{% endblock %}
+
+{% block extra_head %}
+<style>
+    .sales-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .sales-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .sales-title {
+        font-size: 1.8rem;
+        color: var(--primary);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .sales-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn {
+        padding: 0.6rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        border: none;
+    }
+    
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+    }
+    
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+    }
+    
+    .btn-outline:hover {
+        background: rgba(67, 97, 238, 0.1);
+    }
+    
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .filter-container {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 2rem;
+    }
+    
+    .filter-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        align-items: end;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group label {
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark);
+    }
+    
+    .form-group input, .form-group select {
+        padding: 0.6rem;
+        border: 1px solid #ddd;
+        border-radius: 0.5rem;
+    }
+    
+    .sales-list {
+        display: grid;
+        gap: 1rem;
+    }
+    
+    .sale-card {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: var(--shadow-sm);
+        padding: 1.5rem;
+        transition: var(--transition);
+        border-left: 4px solid var(--primary);
+    }
+    
+    .sale-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .sale-product {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .sale-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        color: #666;
+    }
+    
+    .sale-detail {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .sale-detail i {
+        color: var(--primary);
+        font-size: 0.9rem;
+    }
+    
+    .sale-amount {
+        font-weight: 600;
+        color: var(--success);
+    }
+    
+    .sale-date {
+        margin-left: auto;
+        font-size: 0.9rem;
+        color: #999;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        color: #ddd;
+        margin-bottom: 1rem;
+    }
+    
+    @media (max-width: 768px) {
+        .sales-container {
+            padding: 1rem;
+        }
+        
+        .filter-form {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sales-container">
+    <div class="sales-header">
+        <h2 class="sales-title">
+            <i class="fas fa-chart-line"></i> Sales History
+        </h2>
+        <div class="sales-actions">
+            <button class="btn btn-outline" onclick="exportSales()">
+                <i class="fas fa-file-export"></i> Export
+            </button>
+            <a href="{% url 'sales_charts' %}" class="btn btn-primary">
+                <i class="fas fa-chart-bar"></i> View Charts
+            </a>
+        </div>
+    </div>
+    
+    <!-- Date Filter Form -->
+    <div class="filter-container">
+        <form method="get" class="filter-form">
+            <div class="form-group">
+                <label for="product">Product:</label>
+                <select id="product" name="product">
+                    <option value="">All Products</option>
+                    {% for product in all_products %}
+                    <option value="{{ product.product.id }}" {% if request.GET.product == product.id|stringformat:"s" %}selected{% endif %}>
+                        {{ product.product.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Filter
+                </button>
+                <a href="{% url 'sales_history' %}" class="btn btn-outline" style="margin-top: 0.5rem;">
+                    <i class="fas fa-sync"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Summary Statistics -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-value">₦{{ total_sales|default:"0" }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_quantity|default:"0" }}</div>
+            <div class="stat-label">Total Items Sold</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ sales_count|default:"0" }}</div>
+            <div class="stat-label">Total Transactions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">₦{{ avg_sale|default:"0" }}</div>
+            <div class="stat-label">Average Sale</div>
+        </div>
+    </div>
+    
+    <!-- Sales List -->
+    <div class="sales-list">
+        {% for sale in sales %}
+        <div class="sale-card">
+            <div class="sale-product">{{ sale.product.name }}</div>
+            <div class="sale-details">
+                <div class="sale-detail">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Quantity: {{ sale.quantity }}</span>
+                </div>
+                <div class="sale-detail">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Total: <span class="sale-amount">₦{{ sale.total }}</span></span>
+                </div>
+                <div class="sale-detail sale-date">
+                    <i class="fas fa-clock"></i>
+                    <span>{{ sale.timestamp|date:"D, M d Y H:i" }}</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-chart-pie"></i>
+            <p>No sales found for the selected period</p>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 20px;">
+    <div class="card-body">
+        <h4 class="mb-3">
+            <i class="fas fa-brain text-primary"></i>
+            AI Business Insight
+        </h4>
+        <p class="mb-0">{{ insight|safe }}</p>
+        <span class="badge bg-primary mb-2">Gemini AI Powered</span>
+    </div>
+</div>
+</div>
+
+<script>
+    function exportSales() {
+        // Get current filter parameters
+        const params = new URLSearchParams(window.location.search);
+        
+        // Convert to CSV export URL
+        const exportUrl = "{% url 'export_sales' %}?" + params.toString();
+        
+        // Trigger download
+        window.location.href = exportUrl;
+    }
+    
+    // Set default dates if not specified
+    document.addEventListener('DOMContentLoaded', function() {
+        const startDate = document.getElementById('start_date');
+        const endDate = document.getElementById('end_date');
+        
+        if (!startDate.value) {
+            // Default to start of current week
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+            const startOfWeek = new Date(today.setDate(diff));
+            startDate.valueAsDate = startOfWeek;
+        }
+        
+        if (!endDate.value) {
+            // Default to today
+            endDate.valueAsDate = new Date();
+        }
+    });
+</script>
+{% endblock %}

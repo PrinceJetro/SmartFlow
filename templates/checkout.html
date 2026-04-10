@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h2>Checkout</h2>
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group mb-3">
+                        {% for item in cart_items %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <div>
+                                <h6>{{ item.product.name }}</h6>
+                                <small class="text-muted">{{ item.quantity }} × ₦{{ item.price|floatformat:2 }}</small>
+                            </div>
+                            <span>₦{{ item.subtotal|floatformat:2 }}</span>
+                        </li>
+                        {% endfor %}
+                                                
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <span><strong>Total Amount</strong></span>
+                            <strong>₦{{ total|floatformat:2 }}</strong>
+                        </li>
+                    </ul>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Note:</strong> 
+                        {% if delivery_fee > 0 %}
+                        Your delivery fee has been calculated based on your location.
+                        {% else %}
+                        No delivery fee applied (store pickup selected).
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Complete Your Order</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Full Name*</label>
+                            <input type="text" class="form-control" name="full_name" 
+                                   value="{{ request.user.get_full_name|default:'' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number*</label>
+                            <input type="tel" class="form-control" name="phone" 
+                                   value="{{ request.user.profile.phone|default:'' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email Address*</label>
+                            <input type="email" class="form-control" name="email" 
+                                   value="{{ request.user.profile.email|default:'' }}">
+                        </div>
+                        
+                        <!-- Delivery Method Toggle -->
+                        <!-- <div class="mb-3">
+                            <label class="form-label">How would you like to receive your order?*</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="delivery_method" 
+                                       id="pickup" value="pickup" checked 
+                                       onchange="toggleDeliveryFields()">
+                                <label class="form-check-label" for="pickup">
+                                    <strong>Store Pickup</strong> (Free)
+                                </label>
+                                <small class="d-block text-muted">Collect at {{ store.business_name }} address</small>
+                            </div>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="radio" name="delivery_method" 
+                                       id="delivery" value="delivery"
+                                       onchange="toggleDeliveryFields()">
+                                <label class="form-check-label" for="delivery">
+                                    <strong>Home/Office Delivery</strong> (₦500 and up)
+                                </label>
+                                <small class="d-block text-muted">Delivery fee depends on your area</small>
+                            </div>
+                        </div> -->
+                        
+                        <!-- Delivery Address (conditional) -->
+                        <!-- <div id="deliveryFields" style="display:none">
+                            <div class="mb-3">
+                                <label class="form-label">Delivery Address*</label>
+                                <textarea class="form-control" name="delivery_address" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="alert alert-warning small">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <strong>Delivery Note:</strong> Our team will contact you to confirm 
+                                delivery details and exact fee before processing your order.
+                                Some remote areas may require additional charges.
+                            </div>
+                        </div> -->
+                        
+                        <!-- Order Notes -->
+                        <!-- <div class="mb-3">
+                            <label class="form-label">Order Notes (Optional)</label>
+                            <textarea class="form-control" name="order_notes" rows="2"
+                                      placeholder="Special instructions, preferred contact time, etc"></textarea>
+                        </div> -->
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Confirm Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function toggleDeliveryFields() {
+    const deliveryFields = document.getElementById('deliveryFields');
+    if (document.querySelector('input[name="delivery_method"]:checked').value === 'delivery') {
+        deliveryFields.style.display = 'block';
+        // Make delivery fields required
+        document.querySelectorAll('#deliveryFields [required]').forEach(el => {
+            el.required = true;
+        });
+    } else {
+        deliveryFields.style.display = 'none';
+        // Remove required from delivery fields
+        document.querySelectorAll('#deliveryFields [required]').forEach(el => {
+            el.required = false;
+        });
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}

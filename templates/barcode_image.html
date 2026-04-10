@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Barcode Image{% endblock %}
+{% block content %}
+<div style="text-align:center;">
+    <img src="{{ barcode_url }}" alt="Barcode">
+    <p><strong>{{ barcode }}</strong></p>
+    <a href="{{ barcode_url }}" download>Download Barcode Image</a>
+</div>
+{% endblock %}

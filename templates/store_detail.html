@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="container py-4">
+    <!-- Store Header -->
+    <div class="store-header mb-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start">
+            <div class="mb-3 mb-md-0">
+                <h1 class="display-5 fw-bold mb-2">{{ store.business_name }}</h1>
+                {% if store.store_description %}
+                <p class="lead text-muted">{{ store.store_description }}</p>
+                {% endif %}
+            </div>
+            <div class="store-meta bg-light p-3 rounded">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-geo-alt-fill me-2 text-primary"></i>
+                    <span>{{ store.address }}, {{ store.city }}</span>
+                </div>
+                {% if store.phone %}
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-telephone-fill me-2 text-success"></i>
+                    <a href="tel:{{ store.phone }}" class="text-decoration-none">{{ store.phone }}</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Summary -->
+    {% if cart_items %}
+    <div class="cart-summary mb-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-cart3 me-2"></i>Your Cart ({{ cart_items|length }} items)</h5>
+                    <span class="badge bg-white text-primary">₦{{ total|floatformat:2 }}</span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for item in cart_items %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ item.product.name }}</h6>
+                                <small class="text-muted">{{ item.quantity }} × ₦{{ item.price|floatformat:2 }}</small>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="me-3 fw-bold">₦{{ item.subtotal|floatformat:2 }}</span>
+                                <form method="post" action="{% url 'remove_from_cart' store.id item.product.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="card-footer bg-white border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Total</h5>
+                    <h4 class="mb-0 text-primary">₦{{ total|floatformat:2 }}</h4>
+                </div>
+                <div class="d-grid mt-3">
+                    <a href="{% url 'checkout' store.id %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-credit-card me-2"></i> Proceed to Checkout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+<form method="get" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search store inventory...">
+        <button class="btn btn-outline-primary" type="submit">
+            <i class="bi bi-search"></i> Search
+        </button>
+    </div>
+</form>
+
+    <!-- Products Section -->
+    <section class="products-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 mb-0"><i class="bi bi-grid me-2"></i>Available Products</h2>
+        </div>
+
+        {% if inventory %}
+        <div class="row g-4">
+            {% for item in inventory %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 product-card border-0 shadow-sm">
+                    <div class="product-badge">
+                        {% if item.quantity > 0 %}
+                        <span class="badge bg-success">In Stock</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.product.name }}</h5>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="text-primary mb-0">₦{{ item.price|floatformat:2 }}</h4>
+                            <small class="text-muted">Available: {{ item.quantity }}</small>
+                        </div>
+                        {% if item.quantity > 0 %}
+                        <form method="post" action="{% url 'add_to_cart' store.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                            <div class="input-group">
+                                <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ item.quantity }}" aria-label="Quantity">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                </button>
+                            </div>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-secondary w-100" disabled>
+                            <i class="bi bi-exclamation-circle me-2"></i> Currently Unavailable
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 my-5 bg-light rounded">
+            <i class="bi bi-box-seam display-4 text-muted mb-4"></i>
+            <h3 class="h4 text-muted">No products available</h3>
+            <p class="text-muted">This store hasn't added any products yet</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .store-header {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 1.5rem;
+    }
+    .store-meta {
+        min-width: 250px;
+    }
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .product-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 1;
+    }
+    .list-group-item {
+        padding: 1.25rem;
+    }
+    .input-group .form-control {
+        max-width: 70px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Enhanced quantity input controls
+document.querySelectorAll('.input-group').forEach(group => {
+    const input = group.querySelector('input[type="number"]');
+    const max = parseInt(input.max) || 100;
+    
+    // Create minus button
+    const minusBtn = document.createElement('button');
+    minusBtn.type = 'button';
+    minusBtn.className = 'btn btn-outline-secondary minus-btn';
+    minusBtn.innerHTML = '<i class="bi bi-dash"></i>';
+    minusBtn.addEventListener('click', () => {
+        input.stepDown();
+        input.dispatchEvent(new Event('change'));
+    });
+    
+    // Create plus button
+    const plusBtn = document.createElement('button');
+    plusBtn.type = 'button';
+    plusBtn.className = 'btn btn-outline-secondary plus-btn';
+    plusBtn.innerHTML = '<i class="bi bi-plus"></i>';
+    plusBtn.addEventListener('click', () => {
+        input.stepUp();
+        input.dispatchEvent(new Event('change'));
+    });
+    
+    // Insert buttons
+    group.prepend(minusBtn);
+    group.append(plusBtn);
+    
+    // Validation
+    input.addEventListener('change', () => {
+        if (input.value > max) input.value = max;
+        if (input.value < 1) input.value = 1;
+    });
+});
+</script>
+{% endblock %}

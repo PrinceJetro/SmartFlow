@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    {% if messages %}
+        <div class="mb-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">Employees</h2>
+        <a href="{% url 'add_team_member' %}" class="btn btn-primary">
+            + Add Employee
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone Number</th>
+                        <th>Role</th>
+                        <th>Permission</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td class="fw-semibold">{{ employee.user.get_full_name|default:"—" }}</td>
+                        <td>{{ employee.user.email }}</td>
+                        <td>{{ employee.phone_number|default:"—" }}</td>
+                        <td>
+                            <form method="post" action="{% url 'change_employee_role' %}" class="d-flex gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="profile_id" value="{{ employee.id }}">
+                                <select name="new_role" class="form-select form-select-sm w-auto">
+                                    <option value="owner" {% if employee.role == "owner" %}selected{% endif %}>Owner</option>
+                                    <option value="manager" {% if employee.role == "manager" %}selected{% endif %}>Manager</option>
+                                    <option value="sales_rep" {% if employee.role == "sales_rep" %}selected{% endif %}>Sales Rep</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'change_employee_permission' %}" class="d-flex gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="profile_id" value="{{ employee.id }}">
+                                <select name="new_permission" class="form-select form-select-sm w-auto">
+                                    <option value="read" {% if employee.permission == "read" %}selected{% endif %}>Read</option>
+                                    <option value="write" {% if employee.permission == "write" %}selected{% endif %}>Write</option>
+                                    <option value="none" {% if employee.permission == "none" %}selected{% endif %}>None</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">No employees found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

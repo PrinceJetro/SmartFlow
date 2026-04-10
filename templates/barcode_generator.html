@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}Barcode Generator{% endblock %}
+{% block content %}
+<div class="barcode-container">
+    <div class="barcode-header">
+        <h2 class="title">Random Barcode Generator</h2>
+        <p class="subtitle">Generate and download unique barcodes for your products</p>
+    </div>
+
+    <div class="barcode-card">
+        <div class="barcode-display">
+            <img src="https://barcode.tec-it.com/barcode.ashx?data={{ random_barcode }}&code=Code128&translate-esc=on" 
+                 alt="Random Barcode" class="barcode-image">
+            <p class="barcode-number"><strong>{{ random_barcode }}</strong></p>
+            <a href="{% url 'barcode_image' random_barcode %}" target="_blank" class="download-btn">
+                <i class="fas fa-download"></i> Download Barcode
+            </a>
+        </div>
+    </div>
+
+    <div class="products-section">
+        <h3 class="section-title">Your Products</h3>
+        <div class="table-container">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Barcode</th>
+                        <th>Barcode Image</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    {% if product.product.barcode %}
+                    <tr>
+                        <td>{{ product.product.name }}</td>
+                        <td class="barcode-cell">{{ product.product.barcode }}</td>
+                        <td class="image-cell">
+                            <a href="{% url 'barcode_image' product.product.barcode %}" target="_blank">
+                                <img src="https://barcode.tec-it.com/barcode.ashx?data={{ product.product.barcode }}&code=Code128&translate-esc=on" 
+                                     alt="Barcode" class="table-barcode">
+                            </a>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Main container styling */
+    .barcode-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+    }
+
+    /* Header styling */
+    .barcode-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .title {
+        font-size: 2.2rem;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .subtitle {
+        font-size: 1.1rem;
+        color: #7f8c8d;
+    }
+
+    /* Barcode card styling */
+    .barcode-card {
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        margin-bottom: 40px;
+        text-align: center;
+    }
+
+    .barcode-display {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .barcode-image {
+        height: 120px;
+        margin-bottom: 20px;
+        border: 1px solid #eee;
+        padding: 10px;
+        background: white;
+    }
+
+    .barcode-number {
+        font-size: 1.5rem;
+        color: #2c3e50;
+        margin: 15px 0;
+        padding: 8px 15px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        display: inline-block;
+    }
+
+    .download-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 20px;
+        background-color: #3498db;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .download-btn:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .download-btn i {
+        margin-right: 8px;
+    }
+
+    /* Products section styling */
+    .products-section {
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+    }
+
+    .section-title {
+        font-size: 1.8rem;
+        color: #2c3e50;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f1f1f1;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .products-table th {
+        background-color: #3498db;
+        color: white;
+        padding: 12px 15px;
+        text-align: left;
+    }
+
+    .products-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .products-table tr:hover {
+        background-color: #f5f5f5;
+    }
+
+    .barcode-cell {
+        font-family: monospace;
+        font-size: 1.1rem;
+    }
+
+    .table-barcode {
+        height: 40px;
+        transition: transform 0.3s ease;
+    }
+
+    .table-barcode:hover {
+        transform: scale(1.1);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .title {
+            font-size: 1.8rem;
+        }
+        
+        .barcode-card {
+            padding: 20px;
+        }
+        
+        .products-table th, 
+        .products-table td {
+            padding: 8px 10px;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
+<!-- Font Awesome for download icon -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+{% endblock %}

@@ -1,0 +1,10 @@
+{% if search_results %}
+<div class="search-results">
+    {% for product in search_results %}
+    <div class="search-result-item" onclick="addToCart('{{ product.sku }}')">
+        <div class="search-result-name">{{ product.name }}</div>
+        <div class="search-result-barcode">{{ product.barcode }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
